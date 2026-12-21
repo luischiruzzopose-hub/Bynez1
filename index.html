@@ -115,11 +115,30 @@
         <span class="mono">Carrito (<span data-cart-count>0</span>)</span>
         <button type="button" class="icon-btn" data-dismiss aria-label="Cerrar carrito">✕</button>
       </div>
-      <div class="drawer__body cart__body"></div>
+      <div class="drawer__body cart__body">
+        <div class="ship-bar" data-ship-bar hidden>
+          <p data-ship-text></p>
+          <div class="ship-bar__track"><span data-ship-fill></span></div>
+        </div>
+        <div data-cart-items></div>
+        <form class="delivery" data-delivery hidden novalidate>
+          <p class="mono delivery__title">Entrega</p>
+          <div class="delivery__opts" data-delivery-opts></div>
+          <div class="delivery__fields" data-delivery-fields hidden>
+            <label class="inp"><span>Nombre y apellido</span><input name="nombre" autocomplete="name" required></label>
+            <label class="inp" data-depto-wrap hidden><span>Departamento</span><select name="departamento" required></select></label>
+            <label class="inp" data-localidad-wrap hidden><span>Ciudad o localidad</span><input name="localidad" autocomplete="address-level2"></label>
+            <label class="inp"><span>Dirección</span><input name="direccion" autocomplete="street-address" placeholder="Calle, número, apto." required></label>
+            <label class="inp"><span>Referencia (opcional)</span><input name="referencia" placeholder="Esquina, barrio, horario…"></label>
+          </div>
+          <p class="delivery__error" data-delivery-error hidden></p>
+        </form>
+      </div>
       <div class="drawer__foot cart__foot" hidden>
-        <div class="cart__row"><span class="mono">Subtotal</span><strong data-subtotal>$0</strong></div>
+        <div class="cart__row cart__row--sm"><span class="mono">Subtotal</span><span data-subtotal>$0</span></div>
+        <div class="cart__row cart__row--sm"><span class="mono">Envío</span><span data-shipping>—</span></div>
+        <div class="cart__row"><span class="mono">Total</span><strong data-total>$0</strong></div>
         <p class="cart__pending" data-pending hidden></p>
-        <p class="cart__hint">El envío y la forma de pago se coordinan por WhatsApp.</p>
         <button type="button" class="btn btn--wa btn--block" data-checkout>Finalizar por WhatsApp</button>
         <button type="button" class="btn btn--text" data-clear>Vaciar carrito</button>
       </div>

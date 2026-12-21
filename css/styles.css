@@ -525,3 +525,72 @@ body.is-ready .hero__title span { animation: rise 1s var(--ease) calc(0.2s + var
 .store-card p { margin: 0; color: var(--ink-2); }
 .store-card .display { color: var(--ink); }
 @media (max-width: 760px) { .logo__img { width: 34px; height: 34px; } .logo__mark { font-size: 18px; } }
+
+/* ==========================================================================
+   Celular primero: barra inferior, compra fija, galería y colección
+   ========================================================================== */
+:root { --tabbar: 62px; }
+.tabbar, .buybar, .gallery__dots, .tabs__filter { display: none; }
+
+@media (max-width: 760px) {
+  body { padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom)); }
+  .header__actions [data-open-search], .header__actions [data-open-cart] { display: none; }
+  .header.is-hidden { transform: none; }
+  .wa-float { display: none; }
+  #toast { bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 14px); }
+  .route-producto #toast { bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 84px); }
+
+  /* Barra inferior */
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    height: calc(var(--tabbar) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+    background: rgba(12, 12, 11, 0.94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--line);
+  }
+  .tabbar a, .tabbar button { position: relative; display: grid; place-items: center; align-content: center; gap: 4px; color: var(--mute); font: 500 9.5px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; -webkit-tap-highlight-color: transparent; }
+  .tabbar svg { width: 22px; height: 22px; }
+  .tabbar .is-on { color: var(--ink); }
+  .tabbar .is-on::before { content: ''; position: absolute; top: 0; left: 30%; right: 30%; height: 2px; background: var(--ink); }
+  .tabbar__wa { color: var(--wa) !important; }
+  .tabbar__wa svg { fill: currentColor; stroke: none; }
+  .tabbar__badge { position: absolute; top: 8px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--ink); color: var(--bg); font: 700 10px/17px var(--mono); text-align: center; }
+
+  /* Barra de compra fija en la ficha */
+  .buybar {
+    position: fixed; left: 10px; right: 10px; z-index: 44;
+    bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 10px);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 10px 10px 16px; background: rgba(27, 27, 24, 0.96); backdrop-filter: blur(14px);
+    border: 1px solid var(--line-2); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    transform: translateY(calc(100% + 90px)); transition: transform 0.45s var(--ease);
+  }
+  .buybar.is-on { transform: none; }
+  .buybar__info { display: grid; gap: 2px; min-width: 0; }
+  .buybar__info strong { font: 700 11.5px var(--display); font-stretch: 112%; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .buybar__info > span { font: 500 12px var(--mono); color: var(--ink-2); }
+  .buybar__btn { flex: none; min-height: 46px; padding: 0 20px; background: var(--ink); color: var(--bg); font: 700 11px var(--display); font-stretch: 115%; letter-spacing: 0.16em; text-transform: uppercase; }
+
+  /* Galería */
+  .gallery__count { display: none; }
+  .gallery__dots { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
+  .gallery__dots span { width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.45); transition: width 0.3s var(--ease), background 0.3s; }
+  .gallery__dots span.is-on { width: 20px; background: #fff; }
+  .pdp { padding-bottom: 80px; }
+
+  /* Colección: categorías fijas arriba */
+  .tabs { position: sticky; top: var(--header); z-index: 30; margin-inline: calc(var(--pad) * -1); padding: 12px var(--pad); gap: 8px; background: rgba(12, 12, 11, 0.95); backdrop-filter: blur(12px); }
+  .tabs a { padding: 9px 13px; border: 1px solid var(--line-2); letter-spacing: 0.12em; }
+  .tabs a.is-active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .tabs__filter { display: inline-flex; flex: none; align-items: center; padding: 9px 13px; background: var(--ink); color: var(--bg); font: 700 11px var(--display); font-stretch: 112%; letter-spacing: 0.12em; text-transform: uppercase; }
+  .toolbar [data-open-filters] { display: none; }
+  .toolbar { grid-template-columns: 1fr; }
+  .toolbar .field--select { grid-column: auto; }
+
+  /* Tocar sin que el iPhone agrande la pantalla */
+  .inp input, .inp select, .field input, .field select { font-size: 16px !important; }
+  .size-opt { min-width: 54px; min-height: 50px; }
+  .card__name { font-size: 12px; }
+  .footer { margin-top: 70px; }
+  .footer__big { font-size: 25vw; }
+}

@@ -1,7 +1,7 @@
 import { STORE, CATEGORIES, BRANDS, sizesFor } from './config.js';
 import { byId, categoryLabel, brandFromSlug, brandSlug } from './lib/catalog.js';
 import { cart } from './lib/store.js';
-import { $, $$, whatsappLink } from './lib/utils.js';
+import { $, $$, whatsappLink, mapsLink } from './lib/utils.js';
 import { initPanels, openPanel, closeAll } from './components/panels.js';
 import { initCart, openCart } from './components/cartDrawer.js';
 import { initSearch, openSearch } from './components/search.js';
@@ -36,6 +36,7 @@ function render() {
   let mount = () => reveal(main);
   document.body.className = document.body.className.replace(/\broute-\S+/g, '').trim();
   document.body.classList.add(`route-${route.name}`);
+  $$('[data-tab]').forEach((t) => t.classList.toggle('is-on', t.dataset.tab === route.name || (t.dataset.tab !== 'home' && ['tienda', 'coleccion', 'categoria', 'marca', 'producto'].includes(route.name))));
 
   switch (route.name) {
     case 'home':
@@ -106,16 +107,25 @@ function buildChrome() {
   $('[data-foot-brands]').innerHTML = BRANDS.map((b) => `<li><a href="#/marca/${brandSlug(b)}">${b}</a></li>`).join('');
   const hello = whatsappLink(`Hola ${STORE.name}! Tengo una consulta.`);
   $$('[data-wa-general]').forEach((a) => (a.href = hello));
-  if (STORE.whatsapp) $$('[data-wa-number]').forEach((el) => (el.textContent = `+${STORE.whatsapp}`));
+  if (STORE.whatsapp) $$('[data-wa-number]').forEach((el) => (el.textContent = STORE.whatsapp.startsWith('598') ? `0${STORE.whatsapp.slice(3)}`.replace(/^(\d{3})(\d{3})(\d+)$/, '$1 $2 $3') : `+${STORE.whatsapp}`));
   const ig = $('[data-instagram]');
   if (STORE.instagram) {
     ig.href = `https://www.instagram.com/${STORE.instagram}`;
     ig.textContent = `@${STORE.instagram}`;
   } else ig.closest('li').remove();
+  $$('[data-address]').forEach((el) => (el.textContent = STORE.address));
+  $$('[data-map]').forEach((a) => (STORE.address ? (a.href = mapsLink()) : a.remove()));
   $('[data-year]').textContent = new Date().getFullYear();
 }
 
 buildChrome();
+const syncTabBadge = () =>
+  $$('[data-tab-badge]').forEach((b) => {
+    b.textContent = cart.count();
+    b.hidden = !cart.count();
+  });
+syncTabBadge();
+cart.subscribe(syncTabBadge);
 initPanels();
 initCart();
 initSearch();

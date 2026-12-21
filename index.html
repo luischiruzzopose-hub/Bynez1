@@ -11,10 +11,11 @@
   <meta property="og:site_name" content="Bynez Concept">
   <meta property="og:title" content="Bynez Concept — Tienda multimarca de ropa urbana">
   <meta property="og:description" content="Bynez, Quiksilver, Roxy, DC Shoes, N+ y Kristobelga en una sola tienda. Elegí tu talle y pedí por WhatsApp.">
-  <meta property="og:image" content="fotos-08/buzo-con-capucha-chrome-world-4.webp">
+  <meta property="og:image" content="logo.png">
   <meta property="og:locale" content="es_UY">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="css/styles.css">
   <script type="application/ld+json">
   {
@@ -22,7 +23,8 @@
     "@type": "ClothingStore",
     "name": "Bynez Concept",
     "description": "Tienda multimarca de ropa urbana: Bynez, Quiksilver, Roxy, DC Shoes, N+ y Kristobelga.",
-    "address": { "@type": "PostalAddress", "addressCountry": "UY" },
+    "logo": "logo.png",
+    "address": { "@type": "PostalAddress", "streetAddress": "Av. Artigas 555", "addressLocality": "Las Piedras", "addressRegion": "Canelones", "addressCountry": "UY" },
     "currenciesAccepted": "UYU"
   }
   </script>
@@ -31,7 +33,7 @@
   <a class="skip" href="#main">Saltar al contenido</a>
 
   <div id="intro" aria-hidden="true">
-    <p class="intro__word"><span>B</span><span>Y</span><span>N</span><span>E</span><span>Z</span></p>
+    <img class="intro__logo" src="logo.webp" alt="" width="512" height="512">
     <span class="intro__bar"></span>
   </div>
 
@@ -39,6 +41,7 @@
 
   <header class="header">
     <a href="#/" class="logo" aria-label="Bynez Concept — inicio">
+      <img class="logo__img" src="logo.webp" alt="" width="44" height="44">
       <span class="logo__mark">BYNEZ</span><span class="logo__sub">Concept</span>
     </a>
     <nav class="nav" aria-label="Principal">
@@ -68,8 +71,9 @@
   <footer class="footer">
     <div class="footer__grid wrap">
       <div class="footer__brand">
-        <a href="#/" class="logo"><span class="logo__mark">BYNEZ</span><span class="logo__sub">Concept</span></a>
-        <p class="mono">Tienda multimarca — Uruguay</p>
+        <a href="#/" class="footer__logo" aria-label="Bynez Concept — inicio"><img src="logo.webp" alt="Logo de Bynez" width="112" height="112" loading="lazy"></a>
+        <p class="mono">Bynez Concept — Tienda multimarca</p>
+        <a class="footer__address" href="#" data-map target="_blank" rel="noopener"><span data-address></span><small class="mono">Cómo llegar →</small></a>
       </div>
       <div>
         <h2 class="mono">Tienda</h2>
@@ -91,6 +95,7 @@
     <p class="footer__big" aria-hidden="true">BYNEZ</p>
     <div class="footer__bottom wrap mono">
       <span>© <span data-year></span> Bynez Concept</span>
+      <span data-address></span>
       <span>Precios en pesos uruguayos</span>
     </div>
   </footer>

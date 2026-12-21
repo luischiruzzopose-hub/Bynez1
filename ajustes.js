@@ -3,6 +3,9 @@ window.BYNEZ_AJUSTES = {
   // Número de WhatsApp que recibe los pedidos (con 598 adelante, sin el 0 inicial).
   whatsapp: "59899366787",
 
+  // Dirección del local (para retiro en tienda y el pie de la página).
+  direccionTienda: "Av. Artigas 555, Las Piedras, Canelones",
+
   // Usuario de Instagram sin "@". Si queda vacío, no se muestra.
   instagram: "",
 
@@ -15,7 +18,7 @@ window.BYNEZ_AJUSTES = {
     {
       id: "retiro",
       nombre: "Retiro en tienda",
-      detalle: "Sin costo. Coordinamos día y hora por WhatsApp.",
+      detalle: "Av. Artigas 555, Las Piedras. Coordinamos día y hora por WhatsApp.",
       costo: 0,
       pideDireccion: false,
     },

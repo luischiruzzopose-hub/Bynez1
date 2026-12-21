@@ -26,7 +26,7 @@ export function homeView() {
     .filter(Boolean);
   const cols = [0, 1, 2].map((c) => slides.filter((_, i) => i % 3 === c));
   // En celular alcanza con la foto mediana.
-  const small = typeof innerWidth === 'number' && innerWidth < 760 ? 's' : 'm';
+  const small = 'm';
   const featured = HOME.featured.map(byId).filter(Boolean);
   const ed = byId(HOME.editorial.id);
   const edV = ed.variants[HOME.editorial.variant];
@@ -53,6 +53,35 @@ export function homeView() {
         .join('')}
     </div>
     <div class="hero__progress" aria-hidden="true"><span data-hero-bar></span></div>
+    <div class="hero-m" data-hero-m aria-roledescription="carrusel" aria-label="Productos destacados">
+      <div class="hero-m__track">
+        ${slides
+          .map(
+            ({ p, v }, k) => `<figure class="hero-m__slide ${k === 0 ? 'is-on' : ''}" data-m-slide="${k}">
+              <img ${k === 0 ? `src="${img(v.images[0])}" fetchpriority="high"` : `data-src="${img(v.images[0])}"`} alt="${esc(p.name)} — ${esc(v.color)}" width="900" height="1200" decoding="async">
+            </figure>`,
+          )
+          .join('')}
+      </div>
+      <button type="button" class="hero-m__zone hero-m__zone--prev" data-m-step="-1" aria-label="Producto anterior"></button>
+      <button type="button" class="hero-m__zone hero-m__zone--next" data-m-step="1" aria-label="Producto siguiente"></button>
+      <div class="hero-m__top">
+        <div class="hero-m__bar"><span data-m-bar></span></div>
+        <span class="hero-m__count"><b data-m-n>01</b> / ${String(slides.length).padStart(2, '0')}</span>
+      </div>
+      <div class="hero-m__bottom">
+        <h1 class="hero-m__title" aria-label="Bynez Concept">BYNEZ <em>Concept</em></h1>
+        <a class="hero-m__card" data-m-card href="#/producto/${slides[0].p.id}">
+          <span class="hero-m__info">
+            <small data-m-brand>${esc(slides[0].p.brand)}</small>
+            <strong data-m-name>${esc(slides[0].p.name)}</strong>
+            <em data-m-price>${priceLabel(slides[0].p)}</em>
+          </span>
+          <span class="hero-m__go">Ver <span>→</span></span>
+        </a>
+        <a href="#/tienda" class="btn btn--light btn--block">Ver toda la tienda <span class="arr">→</span></a>
+      </div>
+    </div>
     <div class="hero__shade"></div>
     <div class="hero__content wrap">
       <p class="eyebrow"><span class="spark">✦</span> Tienda multimarca — ${esc('Uruguay')}</p>
@@ -216,8 +245,108 @@ function startHero(root) {
   };
 }
 
+// Portada en celular: una foto a pantalla completa por vez, estilo historias.
+function startHeroMobile(root) {
+  const box = $('[data-hero-m]', root);
+  if (!box || box.offsetParent === null) return () => {};
+  const slides = $$('[data-m-slide]', box);
+  const data = HOME.hero
+    .map((h) => {
+      const p = byId(h.id);
+      const v = p?.variants[h.variant] || p?.variants[0];
+      return p && v ? { p, vi: p.variants.indexOf(v) } : null;
+    })
+    .filter(Boolean);
+  const bar = $('[data-m-bar]', box);
+  const card = $('[data-m-card]', box);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const every = Math.max(2, (Number(HOME.heroInterval) || 2.6) + 1.2) * 1000;
+  let i = 0;
+  let timer = 0;
+  let paused = false;
+  let stopped = false;
+  const load = (k) => {
+    const im = $('img', slides[(k + slides.length) % slides.length]);
+    if (im?.dataset.src) {
+      im.src = im.dataset.src;
+      im.removeAttribute('data-src');
+    }
+  };
+  const restartBar = () => {
+    bar.style.animation = 'none';
+    void bar.offsetWidth;
+    bar.style.animation = reduced ? 'none' : `heroBar ${every}ms linear forwards`;
+    bar.style.animationPlayState = paused ? 'paused' : 'running';
+  };
+  const show = (k) => {
+    k = (k + slides.length) % slides.length;
+    load(k);
+    load(k + 1);
+    slides[i].classList.remove('is-on');
+    slides[k].classList.add('is-on');
+    i = k;
+    const { p, vi } = data[k];
+    card.href = `#/producto/${p.id}?color=${vi}`;
+    card.classList.remove('is-swap');
+    void card.offsetWidth;
+    card.classList.add('is-swap');
+    $('[data-m-brand]', box).textContent = p.brand;
+    $('[data-m-name]', box).textContent = p.name;
+    $('[data-m-price]', box).textContent = priceLabel(p);
+    $('[data-m-n]', box).textContent = String(k + 1).padStart(2, '0');
+    restartBar();
+    schedule();
+  };
+  const schedule = () => {
+    clearTimeout(timer);
+    if (reduced || paused || stopped) return;
+    timer = setTimeout(() => !document.hidden && show(i + 1), every);
+  };
+  box.addEventListener('click', (e) => {
+    const z = e.target.closest('[data-m-step]');
+    if (z) show(i + Number(z.dataset.mStep));
+  });
+  // Deslizar y mantener apretado para pausar.
+  let x0 = null;
+  let t0 = 0;
+  box.addEventListener('touchstart', (e) => {
+    if (e.target.closest('a')) return;
+    x0 = e.touches[0].clientX;
+    t0 = Date.now();
+    paused = true;
+    clearTimeout(timer);
+    bar.style.animationPlayState = 'paused';
+  }, { passive: true });
+  box.addEventListener('touchend', (e) => {
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    const held = Date.now() - t0 > 350;
+    x0 = null;
+    paused = false;
+    if (Math.abs(dx) > 40) {
+      e.preventDefault();
+      show(i + (dx < 0 ? 1 : -1));
+    } else if (held) {
+      e.preventDefault();
+      bar.style.animationPlayState = 'running';
+      schedule();
+    } else {
+      bar.style.animationPlayState = 'running';
+      schedule();
+    }
+  });
+  load(1);
+  restartBar();
+  schedule();
+  return () => {
+    stopped = true;
+    clearTimeout(timer);
+  };
+}
+
 export function mountHome(root) {
   const stopHero = startHero(root);
+  const stopHeroM = startHeroMobile(root);
   const rail = $('[data-rail]', root);
   root.querySelectorAll('[data-scroll]').forEach((b) =>
     b.addEventListener('click', () => rail.scrollBy({ left: Number(b.dataset.scroll) * rail.clientWidth * 0.8, behavior: 'smooth' })),
@@ -226,5 +355,8 @@ export function mountHome(root) {
     e.preventDefault();
     $('#destacados').scrollIntoView({ behavior: 'smooth' });
   });
-  return stopHero;
+  return () => {
+    stopHero();
+    stopHeroM();
+  };
 }

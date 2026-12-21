@@ -60,8 +60,8 @@ export function sizesFor(product) {
 export const HOME = {
   // Fotos que van pasando en la portada (id de producto y número de color, empezando en 0).
   hero: [
-    { id: 'remera-oversize-logo', variant: 0 },
     { id: 'buzo-con-capucha-chrome-world', variant: 1 },
+    { id: 'remera-oversize-logo', variant: 0 },
     { id: 'jean-carpintero-chareart', variant: 0 },
     { id: 'buzo-tipo-polo-oxxo', variant: 0 },
     { id: 'buzo-con-capucha-snow-star', variant: 0 },

@@ -11,6 +11,11 @@ export const STORE = {
   // Se edita en /ajustes.js
   whatsapp: (window.BYNEZ_AJUSTES?.whatsapp || '').replace(/\D/g, ''),
   instagram: (window.BYNEZ_AJUSTES?.instagram || '').replace(/^@/, ''),
+  address: window.BYNEZ_AJUSTES?.direccionTienda || '',
+  freeShippingFrom: Number(window.BYNEZ_AJUSTES?.envioGratisDesde) || 0,
+  delivery: window.BYNEZ_AJUSTES?.entrega || [
+    { id: 'retiro', nombre: 'Retiro en tienda', detalle: 'Sin costo.', costo: 0, pideDireccion: false },
+  ],
   locale: 'es-UY',
   currency: 'UYU',
 };
@@ -53,11 +58,35 @@ export function sizesFor(product) {
 
 // Productos y fotos que se destacan en la portada (id de producto).
 export const HOME = {
+  // Fotos que van pasando en la portada (id de producto y número de color, empezando en 0).
   hero: [
-    { id: 'buzo-con-capucha-chrome-world', variant: 1, image: 0 },
-    { id: 'jean-carpintero-chareart', variant: 0, image: 0 },
-    { id: 'buzo-tipo-polo-oxxo', variant: 0, image: 0 },
+    { id: 'remera-oversize-logo', variant: 0 },
+    { id: 'buzo-con-capucha-chrome-world', variant: 1 },
+    { id: 'jean-carpintero-chareart', variant: 0 },
+    { id: 'buzo-tipo-polo-oxxo', variant: 0 },
+    { id: 'buzo-con-capucha-snow-star', variant: 0 },
+    { id: 'chaleco-sara', variant: 1 },
+    { id: 'malla-enteriza-sunchasers', variant: 0 },
+    { id: 'buzo-long-beach', variant: 0 },
+    { id: 'remera-boxy-now', variant: 1 },
+    { id: 'bermuda-cargo-manu', variant: 0 },
+    { id: 'camisa-manga-larga-faro', variant: 2 },
+    { id: 'pantalon-deportivo-trucks', variant: 0 },
+    { id: 'buzo-con-capucha-y-cierre-paradise', variant: 0 },
+    { id: 'remera-new-iconic', variant: 1 },
+    { id: 'jean-camouflage', variant: 0 },
+    { id: 'pantalon-suelto-arenas', variant: 1 },
+    { id: 'remera-stone-wash', variant: 0 },
+    { id: 'jean-barrel-marea', variant: 1 },
+    { id: 'remera-con-bolsillo-flex', variant: 2 },
+    { id: 'buzo-eastside', variant: 0 },
+    { id: 'remera-blu-wash', variant: 0 },
+    { id: 'jean-baggy-nube', variant: 0 },
+    { id: 'short-carpintero-grind', variant: 0 },
+    { id: 'remera-duality', variant: 0 },
   ],
+  // Segundos entre cada cambio de foto.
+  heroInterval: 2.6,
   featured: [
     'buzo-con-capucha-snow-star', 'jean-camouflage', 'remera-oversize-logo', 'remera-boxy-now',
     'malla-enteriza-sunchasers', 'buzo-con-capucha-y-cierre-paradise', 'camisa-manga-larga-faro', 'bermuda-cargo-manu',
@@ -66,3 +95,6 @@ export const HOME = {
   colorway: 'remera-boxy-now',
   details: 'gorras',
 };
+
+export const DEPARTAMENTOS = ['Artigas', 'Canelones', 'Cerro Largo', 'Colonia', 'Durazno', 'Flores', 'Florida', 'Lavalleja', 'Maldonado',
+  'Paysandú', 'Río Negro', 'Rivera', 'Rocha', 'Salto', 'San José', 'Soriano', 'Tacuarembó', 'Treinta y Tres'];

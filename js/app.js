@@ -27,7 +27,11 @@ function setMeta(title, desc = DEFAULT_DESC) {
   metaDesc.content = desc;
 }
 
+let heroCleanup = null;
+
 function render() {
+  heroCleanup?.();
+  heroCleanup = null;
   // Cualquier dirección que no sea una ruta conocida vuelve a la portada.
   if (location.hash && !location.hash.startsWith('#/')) history.replaceState(null, '', '#/');
   const { route, params } = parse();
@@ -41,7 +45,10 @@ function render() {
   switch (route.name) {
     case 'home':
       html = homeView();
-      mount = () => (mountHome(main), reveal(main));
+      mount = () => {
+        heroCleanup = mountHome(main);
+        reveal(main);
+      };
       setMeta('');
       break;
     case 'tienda':

@@ -1,7 +1,7 @@
 import { HOME, CATEGORIES, BRANDS } from '../config.js';
 import { PRODUCTS, byId, countBy, brandSlug } from '../lib/catalog.js';
 import { productCard } from '../components/card.js';
-import { esc, picture, priceLabel, pad2, $ } from '../lib/utils.js';
+import { esc, picture, priceLabel, pad2, img, $, $$ } from '../lib/utils.js';
 
 const letters = (word) => [...word].map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join('');
 
@@ -16,7 +16,17 @@ const CAT_COVER = {
 };
 
 export function homeView() {
-  const hero = HOME.hero.map((h) => ({ p: byId(h.id), v: byId(h.id).variants[h.variant] }));
+  // Reparte las fotos de la portada en 3 columnas que se van turnando.
+  const slides = HOME.hero
+    .map((h) => {
+      const p = byId(h.id);
+      const v = p?.variants[h.variant] || p?.variants[0];
+      return p && v ? { p, v } : null;
+    })
+    .filter(Boolean);
+  const cols = [0, 1, 2].map((c) => slides.filter((_, i) => i % 3 === c));
+  // En celular alcanza con la foto mediana.
+  const small = typeof innerWidth === 'number' && innerWidth < 760 ? 's' : 'm';
   const featured = HOME.featured.map(byId).filter(Boolean);
   const ed = byId(HOME.editorial.id);
   const edV = ed.variants[HOME.editorial.variant];
@@ -26,15 +36,23 @@ export function homeView() {
 
   return `
   <section class="hero" aria-label="Portada">
-    <div class="hero__grid">
-      ${hero
+    <div class="hero__grid" data-hero>
+      ${cols
         .map(
-          ({ p, v }, i) => `<figure class="hero__panel" style="--i:${i}">
-            ${picture(v.images[0], `${p.name} — ${v.color}`, { eager: true, sizes: '(max-width: 760px) 100vw, 34vw' })}
-          </figure>`,
+          (col, c) => `<div class="hero__panel" style="--i:${c}" data-col="${c}">
+            ${col
+              .map(
+                ({ p, v }, k) => `<a class="hero__slide ${k === 0 ? 'is-on' : ''}" href="#/producto/${p.id}?color=${p.variants.indexOf(v)}" tabindex="${k === 0 ? 0 : -1}" aria-hidden="${k !== 0}">
+                  <img ${k === 0 ? `src="${img(v.images[0], small)}" fetchpriority="high"` : `data-src="${img(v.images[0], small)}"`} alt="${esc(p.name)} — ${esc(v.color)}" width="900" height="1200" decoding="async">
+                  <span class="hero__tag"><span>${esc(p.brand)}</span><strong>${esc(p.name)}</strong><em>${priceLabel(p)}</em></span>
+                </a>`,
+              )
+              .join('')}
+          </div>`,
         )
         .join('')}
     </div>
+    <div class="hero__progress" aria-hidden="true"><span data-hero-bar></span></div>
     <div class="hero__shade"></div>
     <div class="hero__content wrap">
       <p class="eyebrow"><span class="spark">✦</span> Tienda multimarca — ${esc('Uruguay')}</p>
@@ -139,7 +157,67 @@ export function homeView() {
   </section>`;
 }
 
+// Portada: cada columna cambia de foto por turno (izquierda, centro, derecha).
+function startHero(root) {
+  const grid = $('[data-hero]', root);
+  if (!grid) return () => {};
+  const panels = $$('[data-col]', grid).map((el) => ({ el, slides: $$('.hero__slide', el), i: 0 }));
+  const bar = $('[data-hero-bar]', root);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const every = Math.max(1.2, Number(HOME.heroInterval) || 2.6) * 1000;
+  const load = (s) => {
+    const im = $('img', s);
+    if (im.dataset.src) {
+      im.src = im.dataset.src;
+      im.removeAttribute('data-src');
+    }
+    return im.decode ? im.decode().catch(() => {}) : Promise.resolve();
+  };
+  // Precarga la siguiente foto de cada columna.
+  panels.forEach((pn) => pn.slides[1] && load(pn.slides[1]));
+  let turn = 0;
+  let timer = 0;
+  let stopped = false;
+  const visible = () => panels.filter((pn) => pn.el.offsetParent !== null && pn.slides.length > 1);
+  const step = async () => {
+    const list = visible();
+    if (!list.length || stopped) return;
+    const pn = list[turn % list.length];
+    turn += 1;
+    const next = (pn.i + 1) % pn.slides.length;
+    await load(pn.slides[next]);
+    if (stopped) return;
+    const cur = pn.slides[pn.i];
+    cur.classList.remove('is-on');
+    cur.tabIndex = -1;
+    cur.setAttribute('aria-hidden', 'true');
+    const nx = pn.slides[next];
+    nx.classList.add('is-on');
+    nx.tabIndex = 0;
+    nx.setAttribute('aria-hidden', 'false');
+    pn.i = next;
+    const after = pn.slides[(next + 1) % pn.slides.length];
+    if (after) load(after);
+  };
+  const run = () => {
+    clearInterval(timer);
+    if (reduced || stopped) return;
+    if (bar) {
+      bar.style.animation = 'none';
+      void bar.offsetWidth;
+      bar.style.animation = `heroBar ${every}ms linear infinite`;
+    }
+    timer = setInterval(() => !document.hidden && step(), every);
+  };
+  run();
+  return () => {
+    stopped = true;
+    clearInterval(timer);
+  };
+}
+
 export function mountHome(root) {
+  const stopHero = startHero(root);
   const rail = $('[data-rail]', root);
   root.querySelectorAll('[data-scroll]').forEach((b) =>
     b.addEventListener('click', () => rail.scrollBy({ left: Number(b.dataset.scroll) * rail.clientWidth * 0.8, behavior: 'smooth' })),
@@ -148,4 +226,5 @@ export function mountHome(root) {
     e.preventDefault();
     $('#destacados').scrollIntoView({ behavior: 'smooth' });
   });
+  return stopHero;
 }
